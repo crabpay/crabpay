@@ -2,13 +2,15 @@
 
 **Self-hosted crypto payments on TRON and Base**
 
-English · [简体中文](README.zh_CN.md) · [Quick start](#quick-start) · [Merchant API](#create-a-checkout-session)
+English · [简体中文](https://github.com/crabpay/crabpay/blob/deploy/release/README.zh_CN.md) · [Quick start](#quick-start) · [Merchant API](#create-a-checkout-session)
 
 Create a payment link in the dashboard or send customers to a hosted checkout from your app. Buyers pay directly to an address you control. CrabPay watches the chain and sends your server a signed webhook when payment completes. Your private keys stay with you.
 
-**v0.1.0 pre-release** · [Changelog](CHANGELOG.md)
+**v0.1.0 pre-release** · [Changelog](https://github.com/crabpay/crabpay/blob/deploy/release/CHANGELOG.md)
 
 ## Quick start
+
+Use the [deploy/release branch](https://github.com/crabpay/crabpay/tree/deploy/release) for the source code and deployment files. Run `git switch deploy/release` after cloning.
 
 **Preview checkout offline.** From the source root, run `python3 scripts/build-checkout-preview.py` and open the generated `Checkout-preview.html` in a browser. Append `#pending`, `#confirming`, `#paid`, `#review`, `#expired` or `#closed` to the file URL to inspect each state.
 

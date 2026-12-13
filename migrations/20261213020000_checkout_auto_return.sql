@@ -1,1 +1,0 @@
-ALTER TABLE checkout_branding ADD COLUMN auto_return BOOLEAN NOT NULL DEFAULT TRUE;
