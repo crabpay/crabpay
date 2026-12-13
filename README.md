@@ -2,11 +2,11 @@
 
 **Self-hosted crypto payments on TRON and Base**
 
-English · [简体中文](README.zh_CN.md) · [Quick start](#quick-start) · [Merchant API](#create-a-checkout-session) · [Operations](docs/operations.md)
+English · [简体中文](README.zh_CN.md) · [Quick start](#quick-start) · [Merchant API](#create-a-checkout-session)
 
 Create a payment link in the dashboard or send customers to a hosted checkout from your app. Buyers pay directly to an address you control. CrabPay watches the chain and sends your server a signed webhook when payment completes. Your private keys stay with you.
 
-**v0.1.0 pre-release** · [Changelog](CHANGELOG.md) · [Release checklist](docs/release/README.md)
+**v0.1.0 pre-release** · [Changelog](CHANGELOG.md)
 
 ## Quick start
 
@@ -29,7 +29,7 @@ Stop the demo and retain its data with:
 docker compose -p crabpay-demo -f docker-compose.sqlite.yml down
 ```
 
-For a non-demo setup, use a separate database. See [SQLite and PostgreSQL deployment](docs/operations.md#database-choice) or the [native demo guide](docs/operations.md#isolated-demo).
+For a non-demo setup, use a separate database.
 
 ## Launch networks and assets
 
@@ -41,7 +41,7 @@ For a non-demo setup, use a separate database. See [SQLite and PostgreSQL deploy
 
 Import a pool of receiving addresses for each network you enable. Each payment reserves one address permanently.
 
-Choose TRON mainnet or Nile per deployment. Configure the [TRON](docs/operations.md#tron-usdt-and-trx) or [Base](docs/operations.md#base-usdc-and-bridged-usdt) RPC before accepting live payments.
+Choose TRON mainnet or Nile per deployment. Configure the TRON or Base RPC before accepting live payments.
 
 ## Create a checkout session
 
@@ -66,11 +66,11 @@ curl -fsS http://localhost:8080/v1/checkout/sessions \
   }'
 ```
 
-Redirect the buyer to the returned `url`. Reuse the idempotency key for retries of this order and choose a new key for each new order. Before fulfillment, verify the [webhook signature](docs/api.md#webhooks) and process each `checkout.session.completed` event ID once. A browser redirect alone cannot establish payment.
+Redirect the buyer to the returned `url`. Reuse the idempotency key for retries of this order and choose a new key for each new order. Before fulfillment, verify the webhook signature and process each `checkout.session.completed` event ID once. A browser redirect alone cannot establish payment.
 
 ## Hosted checkout
 
-Price a Checkout Session in USDC or a [supported fiat currency](docs/api.md#stripe-style-checkout). Buyers can pay from a wallet or exchange without connecting a wallet to CrabPay.
+Price a Checkout Session in USDC or a supported fiat currency. Buyers can pay from a wallet or exchange without connecting a wallet to CrabPay.
 
 1. **Choose a network and token.** Confirming locks the network, token, exchange rate and receiving address for this session.
 2. **Send the exact amount.** Scan the QR code for the address or copy it. Enter the amount separately and check that the recipient will receive the full amount after withdrawal fees.
@@ -92,17 +92,7 @@ In **Settings → Checkout appearance**, customize the merchant name, logo, butt
 
 ## Before going live
 
-Keep the development Compose services on loopback. Configure HTTPS, production credentials and a public base URL. Close registration after onboarding. Run **one worker per database** and test backup recovery and signed webhook delivery. Review the [release checklist](docs/release/README.md) for outstanding validation.
-
-## Documentation
-
-- [HTTP API and webhooks](docs/api.md)
-- [Architecture](docs/architecture.md)
-- [Payment lifecycle](docs/payment-lifecycle.md)
-- [Database and backups](docs/database.md)
-- [Security](docs/security.md)
-- [Development checks](docs/operations.md#tests)
-- [Release validation](docs/operations.md#release-validation)
+Keep the development Compose services on loopback. Configure HTTPS, production credentials and a public base URL. Close registration after onboarding. Run **one worker per database** and test backup recovery and signed webhook delivery.
 
 ## Legal Disclaimer
 

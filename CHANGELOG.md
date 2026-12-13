@@ -11,4 +11,4 @@ First self-hosted release candidate for merchant testing.
 - PostgreSQL and SQLite deployments use one API and one worker. Back up before upgrading and keep both processes on the same version.
 - The default local checkout origin now matches the API on port 8080. Set `PUBLIC_BASE_URL` explicitly for any other origin.
 
-See the [release checklist](docs/release/README.md) before deploying. This build has outstanding integration and dependency checks.
+This build has outstanding integration and dependency checks.

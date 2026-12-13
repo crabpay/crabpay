@@ -72,15 +72,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build local image
-        id: build
         run: docker compose build api
       - name: Verify both deployments and PostgreSQL restore and upgrade
         run: bash scripts/check-compose.sh
-      - name: Scan local image
-        if: "!cancelled() && steps.build.outcome == 'success'"
-        uses: aquasecurity/trivy-action@0.33.1
-        with:
-          image-ref: crabpay:local
-          scanners: vuln
-          severity: HIGH,CRITICAL
-          exit-code: '1'

@@ -21,12 +21,9 @@
 
 # Local planning, research and historical drafts
 /AGENTS.md
+/docs/
 /CRABPAY_ARCHITECTURE.md
 /CRABPAY_PERFORMANCE_AUDIT.md
-/docs/api-v1-design.md
-/docs/chain-scanning-comparison.md
-/docs/fiatdesk-api-reference.md
-/docs/performance-audit.md
 
 # Local launcher and generated preview
 /Preview.command

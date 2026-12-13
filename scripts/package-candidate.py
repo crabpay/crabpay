@@ -20,13 +20,6 @@ rustfmt.toml .env.example .dockerignore .gitignore .github/workflows/ci.yml
 docker-compose.yml docker-compose.sqlite.yml deploy/Dockerfile
 web/package.json web/package-lock.json web/index.html web/tsconfig.json web/vite.config.ts
 """.split()}
-for name in (
-    "api.md", "architecture.md", "database.md", "operations.md",
-    "payment-lifecycle.md", "security.md", "sqlite-benchmark.md",
-    "release/README.md", "release/validation-template.md",
-):
-    path = Path("docs") / name
-    source[str(path)] = path
 if Path("LICENSE").is_file():
     source["LICENSE"] = Path("LICENSE")
 for folder, extensions in {
@@ -52,7 +45,6 @@ for name in ("README.md", "README.zh_CN.md", "CHANGELOG.md", ".env.example", "sr
              "src/api/checkout/vendor/LICENSE-qrcodegen", "LICENSE"):
     if name in source:
         binary[name] = source[name]
-binary.update({n: p for n, p in source.items() if n.startswith("docs/")})
 for name in ("react", "react-dom", "scheduler"):
     binary[f"notices/{name}/LICENSE"] = Path("web/node_modules") / name / "LICENSE"
 
