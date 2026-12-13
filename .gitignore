@@ -1,0 +1,46 @@
+/target
+**/*.rs.bk
+.env
+.DS_Store
+/web/node_modules
+/web/dist
+
+*.worker.lock
+
+/aaa/
+/.idea/
+/release/
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+
+# Local planning, research and historical drafts
+/AGENTS.md
+/CRABPAY_ARCHITECTURE.md
+/CRABPAY_PERFORMANCE_AUDIT.md
+/docs/api-v1-design.md
+/docs/chain-scanning-comparison.md
+/docs/fiatdesk-api-reference.md
+/docs/performance-audit.md
+
+# Local launcher and generated preview
+/Preview.command
+/Checkout-preview.html
+
+# Local tooling, runtime output and database backups
+/.codex/
+/.agents/
+/.vscode/
+__pycache__/
+*.py[cod]
+*.log
+*.dump
+*.pem
+*.key
+*.p12
+*.pfx

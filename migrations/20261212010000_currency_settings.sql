@@ -1,0 +1,1 @@
+ALTER TABLE merchant_rates ADD COLUMN enabled BOOLEAN NOT NULL DEFAULT true;

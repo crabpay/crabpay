@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · CrabPay</title>
+<link rel="stylesheet" href="/assets/fonts/be-vietnam-pro.css">
+<style nonce="__NONCE__">__STYLE__</style>
+<main>
+  <div class="preferences">
+    <label class="locale">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>
+      </svg>
+      <select id="language" aria-label="Language / 语言">
+        <option lang="en" value="en">English</option>
+        <option lang="zh-CN" value="zh-CN">简体中文</option>
+      </select>
+    </label>
+  </div>
+  <section class="summary" aria-labelledby="merchant">
+    <div class="checkout-content">
+      <div class="merchant-line">
+        <div id="initial" class="mark" aria-hidden="true">C</div>
+        <img id="logo" hidden alt="" referrerpolicy="no-referrer">
+        <h1 id="merchant">Checkout</h1>
+      </div>
+      <p class="amount" id="total" hidden></p>
+      <div id="locked" hidden>
+        <span id="rate"></span>
+        <span data-zh="订单到期前汇率固定">Rate locked until expiry</span>
+      </div>
+      __DEMO_NOTICE__
+      <details id="order" class="order" hidden>
+        <summary data-zh="订单明细">Order details</summary>
+        <ul id="items"></ul>
+      </details>
+    </div>
+    <small><span data-zh="由 CrabPay 提供技术支持">Powered by CrabPay</span></small>
+  </section>
+  <section class="instructions" aria-labelledby="payment-heading">
+    <div class="checkout-content">
+      <div id="result-icon" hidden aria-hidden="true"></div>
+      <header><h2 id="payment-heading">Payment method</h2><time id="clock" title="Time left to pay" hidden></time></header>
+      <p id="message" role="status">Loading checkout…</p>
+      <ol id="steps" hidden>
+        <li data-zh="已检测">Detected</li>
+        <li data-zh="确认中" aria-current="step">Confirming</li>
+        <li data-zh="付款成功">Paid</li>
+      </ol>
+      <dl id="receipt" hidden></dl>
+      <div id="options" class="options" hidden>
+        <fieldset id="chain">
+          <legend data-zh="支付网络">Network</legend>
+          <div class="network-picker">
+            <button type="button" id="network-button" aria-expanded="false" aria-controls="chains">
+              <span id="network-icon" class="symbol"></span><strong id="network-name"></strong>
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div id="chains" hidden></div>
+          </div>
+        </fieldset>
+        <fieldset id="token">
+          <legend data-zh="支付币种">Token</legend>
+          <div id="tokens"></div>
+        </fieldset>
+        <template id="logos">
+          <svg data-logo="tron" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" fill="#e82738"/>
+            <path d="M6.7 6.7 22 9.5l4 4-10.5 13.3Zm0 0 11.4 8.5L22 9.5m4 4-7.9 1.7-2.6 11.6" stroke="white" stroke-width="1.25" stroke-linejoin="round" fill="none"/>
+          </svg>
+          <svg data-logo="base" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" fill="#1558ff"/>
+            <path d="M6 15a10 10 0 1 1 0 2h11v-2Z" fill="white"/>
+          </svg>
+          <svg data-logo="USDT" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" fill="#21aa85"/>
+            <path d="M8 7h16v4h-6v14h-4V11H8Z" fill="white"/>
+            <ellipse cx="16" cy="15.5" rx="11" ry="2.5" stroke="white" fill="none"/>
+          </svg>
+          <svg data-logo="USDC" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" fill="#2775ca"/>
+            <path d="M12 5.8a11 11 0 0 0 0 20.4M20 5.8a11 11 0 0 1 0 20.4M16 7.5v2m0 13v2m4-11.8c-.7-4.1-8-3.7-8 .3 0 4.2 8.1 1.1 8.1 6 0 4-7.6 4.3-8.5-.2" fill="none" stroke="white" stroke-linecap="round" stroke-width="1.8"/>
+          </svg>
+        </template>
+      </div>
+      <p id="bridge" hidden><span data-zh="请在钱包中核对 Base 链上的 USDT 合约地址。">Check the Base USDT contract in your wallet.</span>
+        <a href="https://basescan.org/token/0xfde4c96c8593536e31f229ea8f37b2ada2699bb2" target="_blank" rel="noopener noreferrer">0xfde4…9bb2 ↗</a>
+      </p>
+      <button id="continue" hidden aria-describedby="next-step"><span id="action">Continue</span> <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p id="next-step" hidden data-zh="请核对网络和币种，确认后无法更改。">Check the network and token. You can’t change them after confirming.</p>
+      <div id="transfer" class="transfer" hidden>
+        <div class="pay-card">
+          <div class="rail"><i id="coin" aria-hidden="true"></i><strong id="network"></strong></div>
+          <div class="exact">
+            <button type="button" class="amount" id="copy-amount">
+              <span id="amount"></span> <span id="unit"></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path id="copy-mark" d="M8 8h13v13H8z M15 5V3H3v12h2"/>
+              </svg>
+            </button>
+          </div>
+          <canvas id="qr" role="img" aria-label="Receiving address QR code" hidden></canvas>
+          <p id="scan-hint"></p>
+          <div class="address-row">
+            <label class="address-label" for="address" data-zh="收款地址">Receiving address</label>
+            <output id="address" class="address"></output>
+            <button type="button" id="copy" data-zh="复制地址">Copy address</button>
+          </div>
+          <p id="fee"></p>
+        </div>
+        <p id="auto-status" data-zh="付款后，订单状态会自动更新。">Payment status updates automatically.</p>
+      </div>
+      <aside id="reminder" hidden><strong data-zh="商户提示">Merchant note</strong><p id="note" dir="auto"></p></aside>
+      <a id="explorer" target="_blank" rel="noopener noreferrer" hidden data-zh="查看链上交易 ↗">View transaction ↗</a>
+      <details id="tx-help" hidden>
+        <summary data-zh="已转账但未到账？">Sent payment but still waiting?</summary>
+        <form id="tx-check">
+          <label for="txid" data-zh="输入交易哈希（TxID）查询付款状态。">Enter the transaction ID (TxID) to check your payment.</label>
+          <input id="txid" maxlength="66" pattern="(0[xX])?[a-fA-F0-9]{64}" required spellcheck="false" autocomplete="off" placeholder="Paste your transaction ID">
+          <button type="submit" id="verify" data-zh="查询交易">Check transaction</button>
+        </form>
+      </details>
+      <p id="tx-result" role="status" hidden></p>
+      <p id="copy-status" role="status"></p>
+      <p id="error" role="alert" hidden></p>
+      <a id="return" hidden>Return to merchant</a>
+      <div id="return-countdown" hidden>
+        <span id="return-time"></span>
+        <button type="button" id="cancel-return" data-zh="停留在此页">Stay here</button>
+      </div>
+      <div class="help">
+        <a id="support_url" hidden target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H5l1.4-3A8 8 0 1 1 20 11Z"/><path d="M9 11h.1m2.9 0h.1m2.9 0h.1"/></svg>
+          <span data-zh="联系商户">Contact merchant</span>
+        </a>
+      </div>
+    </div>
+    <footer id="links">
+      <a id="terms_url" hidden data-zh="服务条款" target="_blank" rel="noopener noreferrer">Terms</a>
+      <a id="privacy_url" hidden data-zh="隐私政策" target="_blank" rel="noopener noreferrer">Privacy</a>
+    </footer>
+  </section>
+</main>
+<script src="/assets/checkout/qrcodegen.js" nonce="__NONCE__"></script>
+<script nonce="__NONCE__">
+__LANGUAGE__
+  const node = (id) => document.getElementById(id);
+  const token = location.pathname.split("/").at(-1);
+  const endpoint = "/v1/payment_pages/" + token;
+  let lastPage;
+  const networks = {base: "Base", "tron-mainnet": "TRON", "tron-nile": "TRON Nile testnet"};
+  const compactAmount = value => value.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  const money = (value, currency, minorUnits) => {
+    const digits = String(value).padStart(minorUnits + 1, "0");
+    const amount = minorUnits === 0 ? digits : digits.slice(0, -minorUnits) + "." + digits.slice(-minorUnits);
+    const code = currency.toUpperCase();
+    const symbol = {USD: "$", CNY: "¥", EUR: "€", GBP: "£", JPY: "¥"}[code] || "";
+    const shown = ["USDT","USDC","TRX"].includes(code) ? compactAmount(amount) : amount;
+    return symbol + shown + " " + code;
+  };
+  let selecting = false;
+  let currentOptions;
+  let qrAddress;
+  let submitting = false;
+  let timer;
+
+  let errorKey = "";
+  function showError(key) {
+    errorKey = key;
+    const errors = {
+      offline: tr("Unable to refresh payment status. Retrying…", "暂时无法更新支付状态，正在重试…"),
+      copy: tr("Select the text and copy it manually.", "请选中内容并手动复制。"),
+      quote_unavailable: tr("Quote unavailable. Try again shortly.", "暂时无法获取报价，请稍后重试。"),
+      address_pool_empty: tr("This payment method is unavailable. Choose another or contact the merchant.", "此支付方式暂不可用，请选择其他方式或联系商户。"),
+      invalid_status: tr("Order updated. Refreshing…", "订单有更新，正在刷新…"),
+      invalid_txid: tr("Check the transaction ID and try again.", "请核对交易哈希后重试。"),
+      tx_check_unavailable: tr("Transaction lookup is unavailable. Try again later.", "暂时无法查询交易，请稍后重试。"),
+      not_found: tr("Invalid payment link. Contact the merchant.", "付款链接无效，请联系商户。"),
+    };
+    const message = key ? (Object.hasOwn(errors, key) && errors[key]) || tr("Something went wrong. Try again.", "操作失败，请重试。") : "";
+    node("error").textContent = message;
+    node("error").hidden = !message;
+  }
+
+  async function request(path, options) {
+    const response = await fetch(endpoint + path, {cache: "no-store", ...options});
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error?.code || "unavailable");
+    body.syncedAt = performance.now();
+    return body;
+  }
+
+  function renderQr(address) {
+    const canvas = node("qr");
+    if (!globalThis.qrcodegen) return;
+    if (qrAddress !== address) {
+      const code = qrcodegen.QrCode.encodeText(address, qrcodegen.QrCode.Ecc.MEDIUM);
+      const scale = 6;
+      const padding = 4;
+      canvas.width = canvas.height = (code.size + padding * 2) * scale;
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = "#000000";
+      for (let y = 0; y < code.size; y++) {
+        for (let x = 0; x < code.size; x++) {
+          if (code.getModule(x, y)) context.fillRect((x + padding) * scale, (y + padding) * scale, scale, scale);
+        }
+      }
+      qrAddress = address;
+    }
+    canvas.hidden = false;
+  }
+
+  let choice;
+  let countdown;
+  function showDeadline(page) {
+    clearInterval(countdown);
+    node("clock").hidden = !page;
+    if (!page) return;
+    const duration = Math.max(1, page.expires_at - page.created);
+    const tick = () => {
+      const elapsed = (performance.now() - page.syncedAt) / 1000;
+      const seconds = Math.max(0, Math.ceil(page.expires_at - page.server_time - elapsed));
+      node("clock").style.setProperty("--remaining", Math.min(100, seconds * 100 / duration) + "%");
+      node("clock").dataset.level = seconds <= 60 ? "critical" : seconds <= 120 ? "low" : "";
+      node("clock").textContent = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+      node("continue").disabled = selecting || !seconds;
+      if (!seconds) {
+        node("locked").hidden = true;
+        node("reminder").hidden = node("transfer").hidden = node("options").hidden = node("bridge").hidden = true;
+        node("next-step").hidden = node("continue").hidden = true;
+        node("payment-heading").textContent = tr("Payment status", "支付状态");
+        node("message").textContent = tr("Time is up. Do not send funds. Checking payment status…", "付款时间已结束，请勿转账。正在核对支付状态…");
+        clearInterval(countdown);
+      }
+    };
+    countdown = setInterval(tick, 1000);
+    tick();
+  }
+
+  let available = [];
+  const bridged = (pair) => pair?.network === "base" && pair.asset === "USDT";
+  function logo(key) {
+    const name = key.startsWith("tron-") || key === "TRX" ? "tron" : key;
+    const icon = Array.from(node("logos").content.children).find(svg => svg.dataset.logo === name);
+    return icon ? icon.cloneNode(true) : document.createElement("span");
+  }
+
+  function optionRow(group, value, title, active, onSelect, network) {
+    const row = document.createElement(onSelect ? "label" : "div");
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = group;
+    input.value = value;
+    input.checked = active;
+    input.onchange = onSelect;
+    const symbol = document.createElement("span");
+    symbol.className = "symbol";
+    symbol.append(logo(value));
+    if (network) symbol.append(logo(network));
+    const text = document.createElement("strong");
+    text.textContent = title;
+    row.append(symbol, text);
+    if (onSelect) row.append(input);
+    return row;
+  }
+
+  const trigger = node("network-button");
+  const menu = node("chains");
+  function toggleNetworks(open) {
+    menu.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+    if (open) menu.querySelector('[aria-pressed="true"]').focus();
+  }
+
+  trigger.onclick = () => toggleNetworks(menu.hidden);
+  document.addEventListener("pointerdown", event => {
+    if (!node("chain").contains(event.target)) toggleNetworks(false);
+  });
+  node("chain").onfocusout = event => {
+    if (event.relatedTarget && !node("chain").contains(event.relatedTarget)) toggleNetworks(false);
+  };
+  node("chain").onkeydown = event => {
+    if (event.key === "Escape" && !menu.hidden) {
+      toggleNetworks(false);
+      trigger.focus();
+    } else if (["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key) && !trigger.disabled) {
+      event.preventDefault();
+      if (menu.hidden) return toggleNetworks(true);
+      const rows = Array.from(menu.children);
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      const index = (rows.indexOf(event.target) + step + rows.length) % rows.length;
+      rows[event.key === "Home" ? 0 : event.key === "End" ? rows.length - 1 : index].focus();
+    }
+  };
+
+  function selectNetwork(key) {
+    node("network-icon").replaceChildren(logo(key));
+
+    for (const row of menu.children) row.setAttribute("aria-pressed", String(row.value === key));
+    toggleNetworks(false);
+    showTokens(key);
+  }
+
+  function networkLabel(network, asset) {
+    return network === "tron-mainnet" && asset === "USDT" ? "TRON (TRC20)" : networks[network] || network;
+  }
+
+  function networkRow(key) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.value = key;
+    const pairs = available.filter(pair => pair.network === key);
+    row.append(logo(key), networkLabel(key, pairs.length === 1 ? pairs[0].asset : null));
+    row.onclick = () => {
+      selectNetwork(key);
+      trigger.focus();
+    };
+    return row;
+  }
+
+  function chooseToken(pair) {
+    choice = pair;
+    node("bridge").hidden = !bridged(pair);
+    node("network-name").textContent = networkLabel(pair.network, pair.asset);
+  }
+
+  function updateActions() {
+    node("action").textContent = selecting ? tr("Getting address…", "正在获取地址…") : tr("Confirm and continue", "确认并继续");
+    node("verify").textContent = submitting ? tr("Checking…", "正在查询…") : tr("Check transaction", "查询交易");
+  }
+
+  function showTokens(network) {
+    const tokens = available.filter(pair => pair.network === network);
+    chooseToken(tokens.find(pair => pair.asset === choice?.asset) || tokens[0]);
+    node("tokens").replaceChildren(...tokens.map(pair => {
+      const row = optionRow("asset", pair.asset, bridged(pair) ? tr("Bridged USDT", "桥接 USDT") : pair.asset,
+        choice === pair, tokens.length > 1 ? () => chooseToken(pair) : null, network);
+      const detail = document.createElement("small");
+      detail.textContent = ({USDC:"USD Coin", USDT:"Tether USD", TRX:"TRON"})[pair.asset] || pair.asset;
+      row.querySelector("strong").append(detail);
+      return row;
+    }));
+  }
+
+  node("continue").onclick = () => select(choice);
+  function updateBrand(brand, waiting) {
+    const logo = node("logo");
+    if (logo.dataset.url !== brand.logo_url) {
+      logo.dataset.url = brand.logo_url || "";
+      logo.hidden = true;
+      node("initial").hidden = false;
+      if (brand.logo_url) {
+        logo.onload = () => { logo.hidden = false; node("initial").hidden = true; };
+        logo.onerror = () => { logo.hidden = true; node("initial").hidden = false; };
+        logo.src = brand.logo_url;
+      } else logo.removeAttribute("src");
+    }
+    const root = document.documentElement.style;
+    const color = brand.brand_color;
+    if (/^#[0-9a-f]{6}$/i.test(color) && color !== "#19191b") {
+      const [r,g,b] = color.slice(1).match(/../g).map(hex => {
+        const n = parseInt(hex, 16) / 255;
+        return n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4;
+      });
+      root.setProperty("--brand", color);
+      root.setProperty("--on-brand", .2126*r + .7152*g + .0722*b > .179 ? "#000" : "#fff");
+    } else {
+      root.removeProperty("--brand");
+      root.removeProperty("--on-brand");
+    }
+    for (const key of ["support_url", "terms_url", "privacy_url"]) {
+      node(key).hidden = !brand[key];
+      if (brand[key]) node(key).href = brand[key];
+    }
+    node("reminder").hidden = !waiting || !brand.reminder;
+    node("note").textContent = brand.reminder || "";
+  }
+
+  function showResult(page, state) {
+    const states = {
+      paid: ["M5 12l5 5L20 7", tr("Payment successful","支付成功")],
+      review: ["M12 6v7m0 4v1", tr("Under review","付款待核对")],
+      confirming: ["M12 5v7l5 3", tr("Confirming payment","付款确认中")],
+      expired: ["M12 5v7l-4 4", tr("Checkout expired","订单已过期")],
+      closed: ["M7 7l10 10M17 7L7 17", tr("Payment closed","订单已关闭")],
+    };
+    const icon = node("result-icon");
+    const receipt = node("receipt");
+    icon.parentElement.dataset.result = state;
+    icon.hidden = receipt.hidden = !state;
+    if (!state) return;
+    const [path, title] = states[state];
+    node("payment-heading").textContent = title;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox","0 0 24 24");
+    const mark = document.createElementNS(svg.namespaceURI,"path");
+    mark.setAttribute("d",path);
+    svg.append(mark);
+    icon.replaceChildren(svg);
+    const fields = [];
+    function field(label, value, copyLabel) {
+      if (!value) return;
+      const name = document.createElement("dt");
+      const text = document.createElement("dd");
+      name.textContent = label;
+      text.textContent = value;
+      if (copyLabel) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "copy-field";
+        button.title = copyLabel;
+        button.setAttribute("aria-label", copyLabel);
+        button.textContent = "⧉";
+        button.onclick = () => copyValue(button, value);
+        text.append(button);
+      }
+      fields.push(name,text);
+    }
+    const q = page.quote;
+    if (q && page.receipt) {
+      const amount = compactAmount(page.receipt.amount);
+      field(tr("Received","实际到账"), amount + " " + q.asset);
+    }
+    if (q && state === "review") field(tr("Expected","应付金额"), compactAmount(q.amount) + " " + q.asset);
+    if (q) field(tr("Network","支付网络"), networkLabel(q.network, q.asset));
+    field(tr("Order ID","订单号"), page.order_id, tr("Copy order ID","复制订单号"));
+    field(tr("Transaction hash","交易哈希"), page.receipt?.tx_hash, tr("Copy transaction hash","复制交易哈希"));
+    receipt.hidden = fields.length === 0;
+    const signature = JSON.stringify([locale, state, page.order_id, page.receipt, q?.network, q?.asset, q?.amount]);
+    if (receipt.dataset.signature !== signature) {
+      receipt.dataset.signature = signature;
+      receipt.replaceChildren(...fields);
+    }
+  }
+
+  function render(page) {
+    lastPage = page;
+    node("initial").textContent = Array.from(page.merchant_name)[0] || "C";
+    node("merchant").textContent = page.merchant_name;
+    node("total").textContent = money(page.amount_total, page.currency, page.minor_units);
+    if (node("order").hidden) node("order").open = !window.matchMedia("(max-width: 760px)").matches;
+    node("total").hidden = false;
+    node("order").hidden = !page.items.length;
+    node("items").replaceChildren(...page.items.map((item) => {
+      const row = document.createElement("li");
+      const name = document.createElement("span");
+      const total = document.createElement("span");
+      name.textContent = item.quantity + " × " + item.description;
+      total.textContent = money(item.amount_total, page.currency, page.minor_units);
+      row.append(name, total);
+      return row;
+    }));
+
+    const waiting = page.status === "open" && [null, "PENDING"].includes(page.settlement_status);
+    updateBrand(page.branding || {}, waiting);
+    node("locked").hidden = !(waiting && page.quote?.rate);
+    if (!node("locked").hidden) {
+      node("rate").textContent = "1 " + page.currency.toUpperCase() + " ≈ " + page.quote.rate + " " + page.quote.asset;
+    }
+    const needsOption = waiting && !page.quote;
+    const options = needsOption ? page.receiving_options : [];
+
+    node("payment-heading").textContent = needsOption ? tr("Pay with crypto", "选择支付方式") : waiting ? tr("Awaiting payment", "等待付款") : tr("Payment status", "支付状态");
+    node("next-step").hidden = node("continue").hidden = !options.length;
+    const signature = JSON.stringify(options);
+    if (signature !== currentOptions) {
+      available = options;
+      node("options").hidden = !available.length;
+      if (available.length) {
+        const chains = [...new Set(available.map(pair => pair.network))];
+        const active = chains.includes(choice?.network) ? choice.network : chains[0];
+        trigger.disabled = chains.length === 1;
+        menu.replaceChildren(...chains.map(networkRow));
+        selectNetwork(active);
+      }
+      currentOptions = signature;
+    }
+
+    node("bridge").hidden = !bridged(waiting && page.quote ? page.quote : needsOption && options.length ? choice : null);
+    node("transfer").hidden = !(waiting && page.quote);
+    node("transfer").parentElement.classList.toggle("paying", Boolean(waiting && page.quote));
+    if (waiting && page.quote) {
+      const {asset, network, address, amount} = page.quote;
+      const chain = networkLabel(network, asset);
+      node("fee").textContent = tr("After fees, the recipient must get exactly {amount}.", "请确保扣除手续费后，实际到账金额为 {amount}。")
+        .replace("{amount}", compactAmount(amount) + " " + asset);
+      node("coin").replaceChildren(logo(asset));
+      node("network").textContent = page.demo ? tr("Demo · ", "演示 · ") + chain : tr("Send on {chain}", "请使用 {chain} 网络").replace("{chain}",chain);
+      node("amount").textContent = compactAmount(amount);
+      node("unit").textContent = asset;
+      node("copy-amount").title = tr("Copy amount", "复制金额");
+      node("copy-amount").setAttribute("aria-label", node("copy-amount").title + " " + compactAmount(amount) + " " + asset);
+      node("address").textContent = address;
+      node("qr").setAttribute("aria-label", page.demo ? tr("Demo QR code, not payable", "演示二维码，无法付款") : tr("Receiving address QR code", "收款地址二维码"));
+      renderQr(page.demo ? tr("CrabPay demo only. Do not send funds.", "CrabPay 演示，请勿转账。") : address);
+      node("scan-hint").textContent = page.demo
+        ? tr("Demo QR code · Do not send funds", "演示二维码，请勿转账")
+        : node("qr").hidden
+          ? tr("Copy the address below and send the exact amount shown.", "请复制下方收款地址，按上方金额准确转账。")
+          : tr("Scan the address, then enter the exact amount.", "扫码获取地址，金额需手动输入。");
+
+    }
+    const explorer = page.quote?.explorer_url;
+    node("explorer").hidden = !explorer || page.demo;
+    if (explorer && !page.demo) node("explorer").href = explorer;
+    const checking = page.tx_check === "pending";
+    node("tx-help").hidden = page.settlement_status === "CONFIRMING" || !page.can_submit_txid || checking || page.tx_check === "verified";
+    const checkResult = {
+      pending: tr("Checking the transaction on the selected network…", "正在查询链上交易…"),
+      verified: tr("The transfer was verified on-chain. See the order status above.", "链上交易已核实，请查看上方订单状态。"),
+      unverified: tr("This transfer could not be verified. Check the transaction ID or contact the merchant.", "无法核实这笔转账，请检查交易哈希或联系商户。"),
+    }[page.tx_check];
+    node("tx-result").hidden = page.settlement_status === "CONFIRMING" || !checkResult || page.payment_status === "paid";
+    if (checkResult && node("tx-result").textContent !== checkResult) {
+      node("tx-result").textContent = checkResult;
+    }
+    const paid = page.payment_status === "paid";
+    const review = page.settlement_status === "REVIEW_REQUIRED";
+    const result = paid ? "paid" : review ? "review" : page.settlement_status === "CLOSED" ? "closed" :
+      page.settlement_status === "CONFIRMING" ? "confirming" : page.status === "expired" ? "expired" : "";
+    node("steps").hidden = result !== "confirming";
+    showResult(page, result);
+    let message;
+    if (paid) message = tr("Payment received.", "商户已收到付款。");
+    else if (review) message = tr("Contact the merchant to check your payment. Do not pay again.", "请联系商户核对付款信息，勿重复转账。");
+    else if (page.settlement_status === "CLOSED") message = tr("Do not send funds to this order.", "请勿向此订单转账。");
+    else if (result === "expired") message = tr("Do not send funds. Start a new order to pay.", "请勿继续转账。如需付款，请重新下单。");
+    else if (page.settlement_status === "CONFIRMING") message = tr("Transfer detected. Wait for network confirmation. Do not pay again.", "已检测到转账，请等待网络确认，勿重复付款。");
+    else if (page.quote || options.length) message = "";
+    else message = tr("No payment options are available. Try again shortly.", "暂无可用的支付方式，请稍后重试。");
+    const status = node("message");
+    if (status.textContent !== message) status.textContent = message;
+    status.dataset.state = result;
+
+    showDeadline(waiting ? page : null);
+    const redirect = paid ? page.success_url : page.cancel_url;
+    node("return").hidden = !redirect;
+    if (redirect) {
+      node("return").href = redirect;
+      node("return").textContent = paid ? tr("Return to merchant", "返回商户") : tr("Back to merchant", "返回商户");
+    }
+    node("return").onclick = event => { cancelReturn?.(); returning(event); };
+    if (paid && page.success_url && page.branding?.auto_return && !page.demo) startReturn(page.success_url);
+    return !paid && page.settlement_status !== "CLOSED" && (page.status === "open" || !!page.quote);
+  }
+
+  function returning(event) {
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      node("return").textContent = tr("Returning…", "正在返回…");
+    }
+  }
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) refresh();
+  });
+  let returnStarted = false;
+  let cancelReturn;
+  function startReturn(url) {
+    if (returnStarted) return;
+    returnStarted = true;
+    const end = performance.now() + 5000;
+    const panel = node("return-countdown");
+    panel.hidden = false;
+    const tick = () => {
+      const seconds = Math.ceil((end - performance.now()) / 1000);
+      if (seconds <= 0) {
+        cancel();
+        location.assign(url);
+        return;
+      }
+      node("return-time").textContent = tr("Returning in {s}s", "{s} 秒后返回商户").replace("{s}", seconds);
+    };
+    const interval = setInterval(tick, 1000);
+    function cancel() {
+      clearInterval(interval);
+      panel.hidden = true;
+    }
+    cancelReturn = node("cancel-return").onclick = cancel;
+    window.addEventListener("pagehide", cancel, {once:true});
+    tick();
+  }
+
+  let revision = 0;
+  function poll() {
+    clearTimeout(timer);
+    timer = setTimeout(refresh, 5000);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !selecting && !submitting && !returnStarted) refresh();
+  });
+  async function refresh() {
+    clearTimeout(timer);
+    const requestId = ++revision;
+    try {
+      const page = await request("");
+      if (requestId === revision && !selecting && !submitting) {
+        if (errorKey === "offline" || errorKey === "invalid_status" || page.payment_status === "paid") showError("");
+        if (render(page)) poll();
+      }
+    } catch (error) {
+      if (requestId !== revision) return;
+      if (error.message === "not_found") {
+        node("locked").hidden = node("steps").hidden = true;
+        lastPage = null;
+        node("result-icon").hidden = node("receipt").hidden = node("reminder").hidden = true;
+        showDeadline(null);
+        for (const id of ["options", "transfer", "continue", "next-step", "bridge", "tx-help", "explorer", "return"]) {
+          node(id).hidden = true;
+        }
+        node("payment-heading").textContent = tr("Payment status", "支付状态");
+      }
+      showError(error.message === "not_found" ? "not_found" : "offline");
+      if (!lastPage) node("message").textContent = "";
+      if (error.message !== "not_found") poll();
+    }
+  }
+  async function select(option) {
+    if (selecting) return;
+    toggleNetworks(false);
+    revision++;
+    selecting = true;
+    updateActions();
+    node("continue").disabled = true;
+    clearTimeout(timer);
+    node("chain").disabled = node("token").disabled = true;
+    showError("");
+    try {
+      render(await request("/select", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "Idempotency-Key": option.network + ":" + option.asset},
+        body: JSON.stringify(option),
+      }));
+    } catch (error) {
+      showError(["receiving_option_locked", "idempotency_conflict"].includes(error.message) ? "invalid_status" : error.message);
+    } finally {
+      selecting = false;
+      updateActions();
+      node("continue").disabled = false;
+      node("chain").disabled = node("token").disabled = false;
+      if (errorKey === "invalid_status") refresh();
+      else poll();
+    }
+  }
+  node("tx-check").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (submitting) return;
+    revision++;
+    clearTimeout(timer);
+    submitting = true;
+    updateActions();
+    node("verify").disabled = true;
+    showError("");
+    try {
+      render(await request("/txid", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({txid: node("txid").value}),
+      }));
+    } catch (error) {
+      showError(["receiving_option_locked", "idempotency_conflict"].includes(error.message) ? "invalid_status" : error.message);
+    } finally {
+      submitting = false;
+      updateActions();
+      node("verify").disabled = false;
+      if (errorKey === "invalid_status") refresh();
+      else poll();
+    }
+  });
+
+  let copyTimer;
+  async function copyValue(button, value) {
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      button.disabled = false;
+      showError("copy");
+      return;
+    }
+    if (errorKey === "copy") showError("");
+    const copied = tr("Copied", "已复制");
+    clearTimeout(copyTimer);
+    node("copy-status").textContent = copied;
+    copyTimer = setTimeout(() => { node("copy-status").textContent = ""; }, 1800);
+    const amount = button === node("copy-amount");
+    const address = button === node("copy");
+    const mark = node("copy-mark");
+    const original = mark.getAttribute("d");
+    if (amount) mark.setAttribute("d", "M3 12l6 6L21 5");
+    else button.textContent = address ? "✓ " + copied : "✓";
+    button.dataset.copied = "true";
+    setTimeout(() => {
+      if (amount) mark.setAttribute("d", original);
+      else button.textContent = address ? tr("Copy address", "复制地址") : "⧉";
+      delete button.dataset.copied;
+      button.disabled = false;
+    }, 1800);
+  }
+  node("copy-amount").onclick = () => copyValue(node("copy-amount"), node("amount").textContent);
+  node("copy").onclick = () => copyValue(node("copy"), node("address").textContent);
+  function updateLanguage() {
+    networks["tron-nile"] = tr("TRON Nile testnet", "TRON Nile 测试网");
+    node("clock").title = tr("Time left to pay", "剩余付款时间");
+    node("txid").placeholder = tr("Paste your transaction ID", "粘贴交易哈希");
+    updateActions();
+    if (node("copy").dataset.copied) node("copy").textContent = "✓ " + tr("Copied", "已复制");
+    if (lastPage) {
+      currentOptions = undefined;
+      render(lastPage);
+    } else {
+      node("merchant").textContent = tr("Checkout", "收银台");
+      node("payment-heading").textContent = tr("Payment method", "支付方式");
+      node("message").textContent = errorKey ? "" : tr("Loading checkout…", "正在加载订单…");
+    }
+    showError(errorKey);
+  }
+  document.addEventListener("checkout-language", updateLanguage);
+  updateLanguage();
+  refresh();
+</script>
+</html>

@@ -1,0 +1,64 @@
+[package]
+name = "crabpay"
+description = "Self-hosted non-custodial stablecoin payment gateway"
+version = "0.1.0"
+edition = "2024"
+publish = false
+rust-version = "1.94"
+
+[lib]
+name = "crabpay"
+path = "src/lib.rs"
+
+[[bin]]
+name = "crabpay-api"
+path = "src/bin/api.rs"
+
+[[bin]]
+name = "crabpay-worker"
+path = "src/bin/worker.rs"
+
+[dependencies]
+alloy = { version = "=1.6.3", default-features = false, features = ["provider-http", "reqwest-rustls-tls", "rpc-types"] }
+anyhow = "1"
+async-trait = "0.1"
+axum = "0.8"
+bs58 = { version = "0.5", features = ["check"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+dotenvy = "0.15"
+hmac = "0.12"
+hex = "0.4"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+ring = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+sha2 = "0.10"
+sqlx = { version = "0.9", features = ["runtime-tokio", "tls-rustls-ring", "postgres", "sqlite", "chrono", "migrate"] }
+subtle = "2.6"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
+tower-http = { version = "0.7", features = ["timeout", "trace"] }
+tracing = "0.1"
+tronvia = "=0.1.0"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+ulid = "3"
+url = "2"
+utoipa = { version = "6", features = ["macros", "axum_extras"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+testcontainers = "0.28"
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+strip = true
+lto = "thin"
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
